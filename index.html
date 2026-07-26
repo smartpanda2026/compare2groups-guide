@@ -1,0 +1,1510 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ANCA Vasculitis - Two-Drug eGFR Comparison (Avacopan vs Prednisone) - 1 Year</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jstat/1.9.6/jstat.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<style>
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    font-family: 'Segoe UI', Roboto, system-ui, -apple-system, sans-serif;
+    background: linear-gradient(135deg, #f0f4f8 0%, #e2e8f0 100%);
+    min-height: 100vh;
+    padding: 20px;
+}
+
+.app-container {
+    max-width: 1800px;
+    width: 100%;
+    margin: 0 auto;
+    background: white;
+    border-radius: 24px;
+    box-shadow: 0 20px 60px rgba(0, 20, 40, 0.12);
+    padding: 30px 35px 40px;
+}
+
+.header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    margin-bottom: 20px;
+    flex-wrap: wrap;
+    gap: 20px;
+}
+
+h1 {
+    font-size: 2rem;
+    font-weight: 700;
+    color: #0b2b44;
+    letter-spacing: -0.5px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 8px;
+}
+
+.subtitle {
+    color: #4a6a85;
+    font-size: 0.95rem;
+    border-left: 4px solid #2a7de1;
+    padding-left: 16px;
+    background: #f0f5fe;
+    border-radius: 0 8px 8px 0;
+    line-height: 1.5;
+}
+
+.mode-selector {
+    display: flex;
+    gap: 10px;
+    background: #f1f5f9;
+    padding: 6px;
+    border-radius: 40px;
+    flex-wrap: wrap;
+}
+
+.mode-btn {
+    padding: 10px 24px;
+    border: none;
+    border-radius: 34px;
+    font-weight: 600;
+    font-size: 0.9rem;
+    cursor: pointer;
+    transition: all 0.2s;
+    background: transparent;
+    color: #475569;
+    white-space: nowrap;
+}
+
+.mode-btn.active {
+    background: #1a5bbf;
+    color: white;
+    box-shadow: 0 4px 12px rgba(26, 91, 191, 0.2);
+}
+
+.mode-btn:hover:not(.active) {
+    background: #e2e8f0;
+}
+
+.study-context {
+    background: linear-gradient(135deg, #fef3c7 0%, #fde68a 100%);
+    border: 2px solid #f59e0b;
+    border-radius: 16px;
+    padding: 16px 20px;
+    margin-bottom: 20px;
+    display: flex;
+    gap: 16px;
+    align-items: center;
+    flex-wrap: wrap;
+}
+
+.study-badge {
+    padding: 4px 14px;
+    border-radius: 20px;
+    font-size: 0.8rem;
+    font-weight: 600;
+}
+
+.study-badge.avacopan {
+    background: #dbeafe;
+    color: #1e40af;
+    border: 2px solid #3b82f6;
+}
+
+.study-badge.prednisone {
+    background: #fce7f3;
+    color: #9d174d;
+    border: 2px solid #ec4899;
+}
+
+.study-badge.anca {
+    background: #fef3c7;
+    color: #92400e;
+}
+
+/* Two-Column Layout */
+.two-column-layout {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 24px;
+    margin-bottom: 24px;
+}
+
+.drug-panel {
+    border-radius: 16px;
+    padding: 20px;
+    border: 2px solid #e2e8f0;
+}
+
+.drug-panel.avacopan-panel {
+    background: linear-gradient(135deg, #eff6ff 0%, #dbeafe 100%);
+    border-color: #3b82f6;
+}
+
+.drug-panel.prednisone-panel {
+    background: linear-gradient(135deg, #fdf2f8 0%, #fce7f3 100%);
+    border-color: #ec4899;
+}
+
+.drug-panel h3 {
+    font-size: 1.1rem;
+    font-weight: 700;
+    margin-bottom: 6px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.drug-panel .drug-subtitle {
+    font-size: 0.8rem;
+    color: #64748b;
+    margin-bottom: 16px;
+}
+
+.drug-panel.avacopan-panel h3 { color: #1e40af; }
+.drug-panel.prednisone-panel h3 { color: #9d174d; }
+
+/* Time Points Grid */
+.time-point-row {
+    margin-bottom: 12px;
+}
+
+.time-point-label {
+    font-weight: 600;
+    font-size: 0.85rem;
+    color: #475569;
+    margin-bottom: 4px;
+}
+
+.time-point-inputs {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 10px;
+}
+
+.mini-input {
+    width: 100%;
+}
+
+.mini-input textarea {
+    width: 100%;
+    height: 55px;
+    padding: 6px 8px;
+    font-size: 0.78rem;
+    font-family: 'JetBrains Mono', 'Consolas', monospace;
+    border: 1px solid #cbd5e1;
+    border-radius: 6px;
+    background: white;
+    resize: vertical;
+    transition: 0.2s;
+    color: #0f172a;
+    line-height: 1.3;
+}
+
+.mini-input textarea:focus {
+    outline: 2px solid #3b82f6;
+    outline-offset: 1px;
+    border-color: transparent;
+}
+
+.mini-input .mini-label {
+    font-size: 0.7rem;
+    color: #64748b;
+    margin-bottom: 2px;
+    font-weight: 500;
+}
+
+/* Graph Section */
+.graph-section {
+    background: white;
+    border: 2px solid #2563eb;
+    border-radius: 16px;
+    padding: 24px;
+    margin-bottom: 28px;
+    box-shadow: 0 4px 12px rgba(37, 99, 235, 0.1);
+}
+
+.graph-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 20px;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+
+.graph-title {
+    font-size: 1.3rem;
+    font-weight: 700;
+    color: #0f172a;
+}
+
+.graph-controls {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+
+.graph-btn {
+    padding: 8px 16px;
+    border-radius: 20px;
+    font-size: 0.8rem;
+    font-weight: 600;
+    border: 1px solid #cbd5e1;
+    background: white;
+    cursor: pointer;
+    transition: all 0.15s;
+}
+
+.graph-btn.active {
+    background: #2563eb;
+    color: white;
+    border-color: #2563eb;
+}
+
+.graph-btn:hover:not(.active) {
+    background: #f1f5f9;
+}
+
+.canvas-container {
+    position: relative;
+    width: 100%;
+    height: 500px;
+    background: white;
+}
+
+#comparisonChart {
+    width: 100% !important;
+    height: 100% !important;
+}
+
+/* Action Bar */
+.action-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    align-items: center;
+    padding: 16px 0;
+    border-top: 1px solid #e2e8f0;
+    border-bottom: 1px solid #e2e8f0;
+    margin: 20px 0;
+}
+
+.btn {
+    padding: 10px 24px;
+    border-radius: 40px;
+    font-weight: 600;
+    font-size: 0.9rem;
+    cursor: pointer;
+    transition: all 0.15s;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    border: 1px solid #cbd5e1;
+    background: white;
+    color: #334155;
+}
+
+.btn-primary {
+    background: #1a5bbf;
+    border-color: #1a5bbf;
+    color: white;
+    box-shadow: 0 4px 10px rgba(26, 91, 191, 0.15);
+}
+
+.btn-primary:hover {
+    background: #1e40af;
+    transform: translateY(-1px);
+}
+
+.btn-success {
+    background: #10b981;
+    border-color: #10b981;
+    color: white;
+}
+
+.btn-success:hover {
+    background: #059669;
+}
+
+.btn-print {
+    background: #8b5cf6;
+    border-color: #8b5cf6;
+    color: white;
+}
+
+.btn-print:hover {
+    background: #7c3aed;
+}
+
+.btn-outline:hover {
+    background: #f8fafc;
+    border-color: #94a3b8;
+}
+
+/* Results Section */
+.results-section {
+    margin-top: 24px;
+}
+
+.section-title {
+    font-size: 1.1rem;
+    font-weight: 700;
+    color: #0f172a;
+    margin: 24px 0 16px 0;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+/* Stats Cards */
+.stats-dashboard {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+    gap: 20px;
+    margin-bottom: 20px;
+}
+
+.stat-box {
+    background: #f8fafc;
+    border-radius: 12px;
+    padding: 18px 20px;
+    border: 1px solid #e2e8f0;
+}
+
+.stat-box.avacopan-stat {
+    border-left: 4px solid #3b82f6;
+}
+
+.stat-box.prednisone-stat {
+    border-left: 4px solid #ec4899;
+}
+
+.stat-box h3 {
+    font-size: 0.85rem;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    color: #64748b;
+    margin-bottom: 12px;
+    font-weight: 700;
+}
+
+.stat-row {
+    display: flex;
+    justify-content: space-between;
+    padding: 5px 0;
+    border-bottom: 1px dashed #e2e8f0;
+    font-size: 0.85rem;
+}
+
+.stat-row:last-child {
+    border-bottom: none;
+}
+
+.stat-label {
+    color: #475569;
+    font-weight: 500;
+}
+
+.stat-value {
+    font-weight: 600;
+    color: #0f172a;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.85rem;
+}
+
+/* Comparison Table */
+.comparison-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 16px;
+    font-size: 0.85rem;
+}
+
+.comparison-table th {
+    background: #f1f5f9;
+    padding: 10px 12px;
+    text-align: left;
+    font-weight: 600;
+    color: #1e293b;
+    border-bottom: 2px solid #cbd5e1;
+}
+
+.comparison-table td {
+    padding: 10px 12px;
+    border-bottom: 1px solid #e2e8f0;
+}
+
+.comparison-table tr:hover {
+    background: #f8fafc;
+}
+
+.comparison-table .avacopan-row {
+    background: #f0f7ff;
+}
+
+.comparison-table .prednisone-row {
+    background: #fdf2f8;
+}
+
+.sig-star {
+    color: #dc2626;
+    font-weight: 700;
+}
+
+.favors-badge {
+    display: inline-block;
+    padding: 3px 10px;
+    border-radius: 12px;
+    font-weight: 600;
+    font-size: 0.75rem;
+}
+
+.favors-avacopan {
+    background: #dbeafe;
+    color: #1e40af;
+}
+
+.favors-prednisone {
+    background: #fce7f3;
+    color: #9d174d;
+}
+
+.favors-none {
+    background: #f1f5f9;
+    color: #64748b;
+}
+
+/* Summary Box */
+.summary-box {
+    background: linear-gradient(135deg, #f0f9ff 0%, #e0f2fe 100%);
+    border: 2px solid #0ea5e9;
+    border-radius: 16px;
+    padding: 20px 24px;
+    margin: 20px 0;
+}
+
+.summary-box h3 {
+    color: #0c4a6e;
+    margin-bottom: 12px;
+}
+
+.summary-box ul {
+    list-style: none;
+    padding: 0;
+}
+
+.summary-box li {
+    padding: 6px 0;
+    border-bottom: 1px dashed #bae6fd;
+}
+
+.summary-box li:last-child {
+    border-bottom: none;
+}
+
+/* Print Modal */
+.modal-overlay {
+    display: none;
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0, 0, 0, 0.6);
+    z-index: 1000;
+    justify-content: center;
+    align-items: center;
+}
+
+.modal-overlay.active {
+    display: flex;
+}
+
+.modal-content {
+    background: white;
+    border-radius: 16px;
+    padding: 30px;
+    max-width: 600px;
+    width: 90%;
+    max-height: 80vh;
+    overflow-y: auto;
+}
+
+.modal-title {
+    font-size: 1.3rem;
+    font-weight: 700;
+    color: #0f172a;
+    margin-bottom: 16px;
+}
+
+.modal-options {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    margin-bottom: 20px;
+}
+
+.modal-option {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px;
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+    cursor: pointer;
+}
+
+.modal-option:hover {
+    background: #f8fafc;
+}
+
+.modal-option input[type="checkbox"] {
+    width: 18px;
+    height: 18px;
+}
+
+.modal-actions {
+    display: flex;
+    gap: 12px;
+    justify-content: flex-end;
+}
+
+.footnote {
+    margin-top: 20px;
+    font-size: 0.78rem;
+    color: #64748b;
+    text-align: right;
+    border-top: 1px solid #e2e8f0;
+    padding-top: 16px;
+}
+
+#singleMode, #pairedMode {
+    display: none;
+}
+
+#pairedMode {
+    display: none;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+}
+
+@media (max-width: 1024px) {
+    .two-column-layout {
+        grid-template-columns: 1fr;
+    }
+    
+    .time-point-inputs {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (max-width: 768px) {
+    .app-container {
+        padding: 16px;
+    }
+    
+    .canvas-container {
+        height: 350px;
+    }
+    
+    .mode-selector {
+        flex-direction: column;
+    }
+    
+    #pairedMode {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media print {
+    body {
+        background: white !important;
+        padding: 0 !important;
+    }
+    
+    .app-container {
+        box-shadow: none !important;
+        border-radius: 0 !important;
+        max-width: 100% !important;
+        padding: 20px !important;
+    }
+    
+    .no-print {
+        display: none !important;
+    }
+    
+    .graph-section {
+        border: 1px solid #000 !important;
+        break-inside: avoid;
+    }
+    
+    @page {
+        size: A4 landscape;
+        margin: 1cm;
+    }
+}
+</style>
+</head>
+<body>
+<div class="app-container">
+    <div class="header no-print">
+        <div>
+            <h1>🔬 ANCA Vasculitis Drug Trial</h1>
+            <div class="subtitle">
+                Head-to-Head Comparison: Avacopan vs. Prednisone (Pexivus) · eGFR Over 1 Year · Independent Samples
+            </div>
+        </div>
+        <div class="mode-selector" id="modeSelector">
+            <button class="mode-btn active" data-mode="comparison">🔬 Drug Comparison</button>
+            <button class="mode-btn" data-mode="single">🫘 Single Group</button>
+            <button class="mode-btn" data-mode="paired">🔗 Paired T-Test</button>
+        </div>
+    </div>
+
+    <!-- Study Context -->
+    <div class="study-context no-print">
+        <span style="font-weight: 700; color: #92400e;">📋 ANCA Vasculitis Trial:</span>
+        <span class="study-badge anca">🩺 ANCA+ Vasculitis</span>
+        <span class="study-badge avacopan">💊 Avacopan (n≈30)</span>
+        <span class="study-badge prednisone">💊 Prednisone (n≈30)</span>
+        <span style="color: #64748b; font-size: 0.85rem;">eGFR tracked every 3 months · 1-year follow-up</span>
+    </div>
+
+    <!-- GRAPH SECTION -->
+    <div class="graph-section" id="graphSection">
+        <div class="graph-header">
+            <div class="graph-title">📈 eGFR Trajectory: Avacopan vs. Prednisone Over 1 Year (Mean ± SEM)</div>
+            <div class="graph-controls no-print">
+                <button class="graph-btn active" data-error="sem">Error: SEM</button>
+                <button class="graph-btn" data-error="sd">Error: SD</button>
+                <button class="graph-btn" data-error="ci">Error: 95% CI</button>
+                <button class="graph-btn" id="showSignificanceBtn">📍 Show Significance</button>
+                <button class="graph-btn" id="downloadGraphBtn">📥 Download PNG</button>
+            </div>
+        </div>
+        <div class="canvas-container">
+            <canvas id="comparisonChart"></canvas>
+        </div>
+        <div id="graphSummary" style="margin-top: 12px; font-size: 0.85rem; text-align: center;"></div>
+    </div>
+
+    <!-- Data Input Section -->
+    <div id="comparisonMode">
+        <div class="two-column-layout">
+            <!-- Avacopan Panel -->
+            <div class="drug-panel avacopan-panel">
+                <h3>💊 Group 1: Avacopan</h3>
+                <div class="drug-subtitle">Complement C5a receptor inhibitor · n ≈ 30 patients</div>
+                <div id="avacopanInputs"></div>
+            </div>
+            
+            <!-- Prednisone Panel -->
+            <div class="drug-panel prednisone-panel">
+                <h3>💊 Group 2: Prednisone (Pexivus)</h3>
+                <div class="drug-subtitle">Standard glucocorticoid therapy · n ≈ 30 patients</div>
+                <div id="prednisoneInputs"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Single Group Mode -->
+    <div id="singleMode">
+        <div class="time-points-grid" id="singleTimePointsGrid" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 16px; margin-bottom: 28px;"></div>
+    </div>
+
+    <!-- Paired Mode -->
+    <div id="pairedMode">
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px;">
+            <div class="drug-panel avacopan-panel">
+                <h3>Pre-Treatment</h3>
+                <textarea id="pairedBefore" style="width:100%;height:100px;padding:8px;font-family:monospace;" placeholder="e.g. 45, 52, 38...">45, 52, 38, 61, 55</textarea>
+            </div>
+            <div class="drug-panel prednisone-panel">
+                <h3>Post-Treatment</h3>
+                <textarea id="pairedAfter" style="width:100%;height:100px;padding:8px;font-family:monospace;" placeholder="e.g. 52, 59, 47...">52, 59, 47, 68, 62</textarea>
+            </div>
+        </div>
+    </div>
+
+    <!-- Action Bar -->
+    <div class="action-bar no-print">
+        <button class="btn btn-primary" id="calculateBtn">🔬 Run Analysis & Update Graph</button>
+        <button class="btn btn-outline" id="clearBtn">🗑️ Clear All</button>
+        <button class="btn btn-print" id="printReportBtn">🖨️ Print Full Report</button>
+        <button class="btn btn-success" id="exportBtn">📊 Export Results</button>
+        <button class="btn btn-outline" id="loadExampleBtn">📥 Load ANCA Trial Example</button>
+    </div>
+
+    <!-- Results Section -->
+    <div id="resultsContainer"></div>
+
+    <div class="footnote no-print">
+        <strong>Statistical Method:</strong> Welch's independent t-test for between-group comparisons · <strong>Why not paired?</strong> Different patients in each drug group · Powered by <code>Chart.js</code> & <code>jStat</code>
+    </div>
+</div>
+
+<!-- Print Modal -->
+<div class="modal-overlay" id="printModal">
+    <div class="modal-content">
+        <div class="modal-title">🖨️ Print Report Options</div>
+        <div class="modal-options">
+            <label class="modal-option">
+                <input type="checkbox" id="printGraph" checked>
+                <span>Include Dual-Drug Comparison Graph</span>
+            </label>
+            <label class="modal-option">
+                <input type="checkbox" id="printStats" checked>
+                <span>Include Descriptive Statistics (Both Groups)</span>
+            </label>
+            <label class="modal-option">
+                <input type="checkbox" id="printComparisons" checked>
+                <span>Include Between-Group Comparisons Table</span>
+            </label>
+            <label class="modal-option">
+                <input type="checkbox" id="printSummary" checked>
+                <span>Include Clinical Summary & Conclusions</span>
+            </label>
+        </div>
+        <div class="modal-actions">
+            <button class="btn btn-outline" id="cancelPrintBtn">Cancel</button>
+            <button class="btn btn-print" id="confirmPrintBtn">🖨️ Print Now</button>
+        </div>
+    </div>
+</div>
+
+<script>
+window.addEventListener('load', function() {
+    if (typeof Chart === 'undefined') {
+        document.getElementById('graphSection').innerHTML = 
+            '<div style="padding:40px;text-align:center;color:#dc2626;">⚠️ Chart.js failed to load. Please refresh.</div>';
+        return;
+    }
+    main();
+});
+
+function main() {
+    // CHANGED: 1-year follow-up with q3 month checks
+    // Time points: 0, 3, 6, 9, 12 months (5 time points)
+    const TIME_POINTS = [0, 3, 6, 9, 12];
+    const LAST_TP_INDEX = 4; // Index of 12-month time point (0-based)
+    
+    let comparisonChart = null;
+    let currentErrorType = 'sem';
+    let showSignificance = false;
+    let currentMode = 'comparison';
+
+    // Generate input fields
+    function generateComparisonInputs() {
+        const avacopanContainer = document.getElementById('avacopanInputs');
+        const prednisoneContainer = document.getElementById('prednisoneInputs');
+        
+        let avaHTML = '';
+        let predHTML = '';
+        
+        TIME_POINTS.forEach((month, index) => {
+            const label = month === 0 ? 'Baseline' : `${month} Months`;
+            
+            avaHTML += `
+                <div class="time-point-row">
+                    <div class="time-point-label">📅 ${label} (T${index})</div>
+                    <div class="time-point-inputs">
+                        <div class="mini-input">
+                            <div class="mini-label">Avacopan eGFR values</div>
+                            <textarea id="ava_tp_${index}" placeholder="e.g. 48, 52, 45...">${getDefaultData('avacopan', month)}</textarea>
+                        </div>
+                    </div>
+                </div>
+            `;
+            
+            predHTML += `
+                <div class="time-point-row">
+                    <div class="time-point-label">📅 ${label} (T${index})</div>
+                    <div class="time-point-inputs">
+                        <div class="mini-input">
+                            <div class="mini-label">Prednisone eGFR values</div>
+                            <textarea id="pred_tp_${index}" placeholder="e.g. 42, 46, 40...">${getDefaultData('prednisone', month)}</textarea>
+                        </div>
+                    </div>
+                </div>
+            `;
+        });
+        
+        avacopanContainer.innerHTML = avaHTML;
+        prednisoneContainer.innerHTML = predHTML;
+    }
+
+    function generateSingleGroupInputs() {
+        const grid = document.getElementById('singleTimePointsGrid');
+        let html = '';
+        TIME_POINTS.forEach((month, index) => {
+            html += `
+                <div class="drug-panel avacopan-panel" style="padding:12px;">
+                    <div style="font-weight:600;font-size:0.85rem;margin-bottom:4px;">📅 ${month === 0 ? 'Baseline' : month + ' Months'}</div>
+                    <textarea id="single_tp_${index}" style="width:100%;height:55px;font-family:monospace;font-size:0.78rem;" placeholder="eGFR values...">${getDefaultData('avacopan', month)}</textarea>
+                </div>
+            `;
+        });
+        grid.innerHTML = html;
+    }
+
+    function getDefaultData(group, month) {
+        const n = 28 + Math.floor(Math.random() * 6); // 28-33 patients
+        const vals = [];
+        
+        if (group === 'avacopan') {
+            // Avacopan: Better renal recovery over 1 year
+            const baseMean = 42;
+            const improvement = month * 1.2; // 1.2 eGFR units/month improvement (faster over 1 year)
+            for (let i = 0; i < n; i++) {
+                vals.push((baseMean + improvement + (Math.random() - 0.3) * 18).toFixed(1));
+            }
+        } else {
+            // Prednisone: Modest recovery, more variable
+            const baseMean = 40;
+            const improvement = month * 0.6; // 0.6 eGFR units/month improvement
+            for (let i = 0; i < n; i++) {
+                vals.push((baseMean + improvement + (Math.random() - 0.3) * 20).toFixed(1));
+            }
+        }
+        
+        return vals.join(', ');
+    }
+
+    // Parse numbers
+    function parseNumbers(text) {
+        if (!text || !text.trim()) return [];
+        return text.split(/[\s,;\n]+/).map(s => s.trim()).filter(s => s !== '').map(Number).filter(n => !isNaN(n) && isFinite(n));
+    }
+
+    // Calculate stats
+    function calcStats(arr) {
+        if (!arr || arr.length === 0) {
+            return { n: 0, mean: NaN, sd: NaN, sem: NaN, ci95: NaN, median: NaN, q1: NaN, q3: NaN, min: NaN, max: NaN };
+        }
+        const n = arr.length;
+        const sorted = [...arr].sort((a, b) => a - b);
+        const sum = arr.reduce((a, b) => a + b, 0);
+        const mean = sum / n;
+        let sqDiff = 0;
+        for (let i = 0; i < n; i++) sqDiff += (arr[i] - mean) ** 2;
+        const sd = n > 1 ? Math.sqrt(sqDiff / (n - 1)) : 0;
+        const sem = sd / Math.sqrt(n);
+        let ci95 = NaN;
+        if (n > 1) { const critT = jStat.studentt.inv(0.975, n - 1); ci95 = critT * sem; }
+        const median = n % 2 === 0 ? (sorted[n/2 - 1] + sorted[n/2]) / 2 : sorted[Math.floor(n/2)];
+        const q1 = sorted[Math.floor(n * 0.25)];
+        const q3 = sorted[Math.floor(n * 0.75)];
+        return { n, mean, sd, sem, ci95, median, q1, q3, min: sorted[0], max: sorted[n-1] };
+    }
+
+    // Welch's independent t-test
+    function welchTTest(arr1, arr2) {
+        const s1 = calcStats(arr1);
+        const s2 = calcStats(arr2);
+        if (s1.n < 2 || s2.n < 2) return { t: NaN, df: NaN, p: NaN, meanDiff: NaN, ci: [NaN, NaN] };
+        
+        const meanDiff = s1.mean - s2.mean; // Positive = Avacopan better
+        const se1 = (s1.sd ** 2) / s1.n;
+        const se2 = (s2.sd ** 2) / s2.n;
+        const seSum = se1 + se2;
+        
+        if (seSum === 0) return { t: 0, df: Infinity, p: 1, meanDiff, ci: [meanDiff, meanDiff] };
+        
+        const t = meanDiff / Math.sqrt(seSum);
+        const df = (seSum ** 2) / ((se1 ** 2) / (s1.n - 1) + (se2 ** 2) / (s2.n - 1));
+        
+        let p = 1;
+        if (isFinite(df) && df > 0) {
+            const cdf = jStat.studentt.cdf(Math.abs(t), df);
+            p = 2 * (1 - cdf);
+            if (p > 1) p = 1;
+        }
+        
+        let ciLower = NaN, ciUpper = NaN;
+        if (isFinite(df) && df > 0) {
+            const critT = jStat.studentt.inv(0.975, df);
+            const seDiff = Math.sqrt(seSum);
+            ciLower = meanDiff - critT * seDiff;
+            ciUpper = meanDiff + critT * seDiff;
+        }
+        
+        return { t, df, p, meanDiff, ci: [ciLower, ciUpper] };
+    }
+
+    // Get all comparison data
+    function getAllComparisonData() {
+        const avaData = [];
+        const predData = [];
+        
+        TIME_POINTS.forEach((month, index) => {
+            const avaTextarea = document.getElementById(`ava_tp_${index}`);
+            const predTextarea = document.getElementById(`pred_tp_${index}`);
+            
+            const avaRaw = avaTextarea ? parseNumbers(avaTextarea.value) : [];
+            const predRaw = predTextarea ? parseNumbers(predTextarea.value) : [];
+            
+            avaData.push({
+                month, label: month === 0 ? 'Baseline' : `${month} mo`,
+                fullLabel: month === 0 ? 'Baseline' : `${month} Months`,
+                stats: calcStats(avaRaw), rawData: avaRaw
+            });
+            
+            predData.push({
+                month, label: month === 0 ? 'Baseline' : `${month} mo`,
+                fullLabel: month === 0 ? 'Baseline' : `${month} Months`,
+                stats: calcStats(predRaw), rawData: predRaw
+            });
+        });
+        
+        return { avaData, predData };
+    }
+
+    // DRAW COMPARISON GRAPH
+    function drawComparisonGraph() {
+        const canvas = document.getElementById('comparisonChart');
+        if (!canvas) return;
+        const ctx = canvas.getContext('2d');
+        
+        if (comparisonChart) { comparisonChart.destroy(); comparisonChart = null; }
+        
+        const { avaData, predData } = getAllComparisonData();
+        const labels = avaData.map(d => d.label);
+        
+        const avaMeans = avaData.map(d => isNaN(d.stats.mean) ? null : d.stats.mean);
+        const predMeans = predData.map(d => isNaN(d.stats.mean) ? null : d.stats.mean);
+        
+        let errorLabel;
+        const avaErrors = avaData.map(d => {
+            switch(currentErrorType) {
+                case 'sd': return isNaN(d.stats.sd) ? null : d.stats.sd;
+                case 'ci': return isNaN(d.stats.ci95) ? null : d.stats.ci95;
+                default: return isNaN(d.stats.sem) ? null : d.stats.sem;
+            }
+        });
+        const predErrors = predData.map(d => {
+            switch(currentErrorType) {
+                case 'sd': return isNaN(d.stats.sd) ? null : d.stats.sd;
+                case 'ci': return isNaN(d.stats.ci95) ? null : d.stats.ci95;
+                default: return isNaN(d.stats.sem) ? null : d.stats.sem;
+            }
+        });
+        
+        switch(currentErrorType) {
+            case 'sd': errorLabel = 'SD'; break;
+            case 'ci': errorLabel = '95% CI'; break;
+            default: errorLabel = 'SEM';
+        }
+        
+        // Calculate t-tests for significance markers
+        const significanceResults = [];
+        if (showSignificance) {
+            TIME_POINTS.forEach((month, index) => {
+                const result = welchTTest(avaData[index].rawData, predData[index].rawData);
+                significanceResults.push({
+                    index, p: result.p, significant: result.p < 0.05
+                });
+            });
+        }
+        
+        const datasets = [
+            {
+                label: `Avacopan ± ${errorLabel}`,
+                data: avaMeans,
+                borderColor: '#3b82f6',
+                backgroundColor: 'rgba(59, 130, 246, 0.15)',
+                borderWidth: 3,
+                pointBackgroundColor: '#3b82f6',
+                pointBorderColor: 'white',
+                pointBorderWidth: 2,
+                pointRadius: 7,
+                pointHoverRadius: 10,
+                tension: 0.35,
+                fill: true,
+                order: 1
+            },
+            {
+                label: `Prednisone ± ${errorLabel}`,
+                data: predMeans,
+                borderColor: '#ec4899',
+                backgroundColor: 'rgba(236, 72, 153, 0.1)',
+                borderWidth: 3,
+                pointBackgroundColor: '#ec4899',
+                pointBorderColor: 'white',
+                pointBorderWidth: 2,
+                pointRadius: 7,
+                pointHoverRadius: 10,
+                tension: 0.35,
+                fill: true,
+                order: 1
+            }
+        ];
+        
+        comparisonChart = new Chart(ctx, {
+            type: 'line',
+            data: { labels, datasets },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                interaction: { mode: 'index', intersect: false },
+                plugins: {
+                    title: {
+                        display: true,
+                        text: 'eGFR Comparison Over 1 Year: Avacopan vs. Prednisone in ANCA Vasculitis',
+                        font: { size: 16, weight: 'bold' },
+                        padding: { top: 10, bottom: 5 },
+                        color: '#0f172a'
+                    },
+                    subtitle: {
+                        display: true,
+                        text: `Error bars: ±${errorLabel} | Avacopan n≈${avaData[0]?.stats.n || 0}, Prednisone n≈${predData[0]?.stats.n || 0}`,
+                        font: { size: 12 },
+                        padding: { bottom: 15 },
+                        color: '#64748b'
+                    },
+                    legend: {
+                        position: 'bottom',
+                        labels: { usePointStyle: true, padding: 25, font: { size: 13 } }
+                    },
+                    tooltip: {
+                        callbacks: {
+                            label: function(context) {
+                                const index = context.dataIndex;
+                                const group = context.datasetIndex === 0 ? avaData : predData;
+                                const tp = group[index];
+                                const errors = context.datasetIndex === 0 ? avaErrors : predErrors;
+                                return [
+                                    `${context.dataset.label.split(' ±')[0]}: ${context.parsed.y.toFixed(2)}`,
+                                    `± ${errorLabel}: ${errors[index]?.toFixed(2) || 'N/A'}`,
+                                    `N: ${tp.stats.n}`,
+                                    `Median: ${tp.stats.median.toFixed(2)}`,
+                                    `IQR: ${tp.stats.q1.toFixed(1)}-${tp.stats.q3.toFixed(1)}`
+                                ];
+                            }
+                        }
+                    }
+                },
+                scales: {
+                    y: {
+                        beginAtZero: false,
+                        min: 25,
+                        title: { display: true, text: 'eGFR (mL/min/1.73m²)', font: { size: 14, weight: 'bold' } },
+                        grid: { color: '#e2e8f0' },
+                        ticks: { callback: v => v.toFixed(0) }
+                    },
+                    x: {
+                        title: { display: true, text: 'Time (Months)', font: { size: 14, weight: 'bold' } },
+                        grid: { color: '#e2e8f0' }
+                    }
+                }
+            },
+            plugins: [
+                {
+                    id: 'dualErrorBars',
+                    afterDatasetsDraw(chart) {
+                        const ctx = chart.ctx;
+                        const allErrors = [avaErrors, predErrors];
+                        const allMeans = [avaMeans, predMeans];
+                        const colors = ['#3b82f6', '#ec4899'];
+                        
+                        for (let d = 0; d < 2; d++) {
+                            const meta = chart.getDatasetMeta(d);
+                            if (!meta || !meta.data) continue;
+                            
+                            ctx.save();
+                            ctx.strokeStyle = colors[d];
+                            ctx.lineWidth = 2;
+                            
+                            meta.data.forEach((point, i) => {
+                                if (!point || isNaN(point.x) || isNaN(point.y)) return;
+                                const mean = allMeans[d][i];
+                                const error = allErrors[d][i];
+                                if (mean === null || error === null || isNaN(error)) return;
+                                
+                                const yScale = chart.scales.y;
+                                const yTop = yScale.getPixelForValue(mean + error);
+                                const yBottom = yScale.getPixelForValue(mean - error);
+                                const x = point.x;
+                                
+                                ctx.beginPath();
+                                ctx.moveTo(x, yTop);
+                                ctx.lineTo(x, yBottom);
+                                ctx.stroke();
+                                
+                                ctx.beginPath();
+                                ctx.moveTo(x - 8, yTop);
+                                ctx.lineTo(x + 8, yTop);
+                                ctx.stroke();
+                                
+                                ctx.beginPath();
+                                ctx.moveTo(x - 8, yBottom);
+                                ctx.lineTo(x + 8, yBottom);
+                                ctx.stroke();
+                            });
+                            
+                            ctx.restore();
+                        }
+                        
+                        // Draw significance markers
+                        if (showSignificance) {
+                            ctx.save();
+                            significanceResults.forEach(result => {
+                                if (result.significant) {
+                                    const meta0 = chart.getDatasetMeta(0);
+                                    const meta1 = chart.getDatasetMeta(1);
+                                    const point0 = meta0.data[result.index];
+                                    const point1 = meta1.data[result.index];
+                                    
+                                    if (point0 && point1) {
+                                        const x = (point0.x + point1.x) / 2;
+                                        const yTop = Math.min(point0.y, point1.y) - 25;
+                                        
+                                        ctx.fillStyle = '#dc2626';
+                                        ctx.font = 'bold 16px sans-serif';
+                                        ctx.textAlign = 'center';
+                                        ctx.fillText('*', x, yTop);
+                                    }
+                                }
+                            });
+                            ctx.restore();
+                        }
+                    }
+                }
+            ]
+        });
+        
+        // Update summary
+        const summaryDiv = document.getElementById('graphSummary');
+        if (summaryDiv && avaData[0] && predData[0] && avaData[LAST_TP_INDEX] && predData[LAST_TP_INDEX]) {
+            const avaChange = avaData[LAST_TP_INDEX].stats.mean - avaData[0].stats.mean;
+            const predChange = predData[LAST_TP_INDEX].stats.mean - predData[0].stats.mean;
+            const diff = avaChange - predChange;
+            
+            summaryDiv.innerHTML = `
+                <span style="color:#3b82f6;font-weight:600;">🟦 Avacopan Δ: +${avaChange.toFixed(1)}</span> &nbsp;|&nbsp;
+                <span style="color:#ec4899;font-weight:600;">🟪 Prednisone Δ: +${predChange.toFixed(1)}</span> &nbsp;|&nbsp;
+                <strong>Difference: ${diff > 0 ? 'Avacopan superior by ' + diff.toFixed(1) + ' eGFR units' : diff < 0 ? 'Prednisone superior by ' + Math.abs(diff).toFixed(1) + ' eGFR units' : 'No difference'}</strong>
+            `;
+        }
+    }
+
+    // Generate results
+    function generateComparisonResults() {
+        const { avaData, predData } = getAllComparisonData();
+        let html = '';
+        
+        // Summary box
+        html += '<div class="summary-box">';
+        html += '<h3>📊 Clinical Summary: Avacopan vs. Prednisone (1-Year Follow-up)</h3>';
+        html += '<ul>';
+        
+        let significantCount = 0;
+        let avaBetterCount = 0;
+        let predBetterCount = 0;
+        
+        TIME_POINTS.forEach((month, index) => {
+            if (index === 0) return; // Skip baseline
+            const result = welchTTest(avaData[index].rawData, predData[index].rawData);
+            if (result.p < 0.05) {
+                significantCount++;
+                if (result.meanDiff > 0) avaBetterCount++;
+                else predBetterCount++;
+            }
+        });
+        
+        const finalResult = welchTTest(avaData[LAST_TP_INDEX].rawData, predData[LAST_TP_INDEX].rawData);
+        const avaChange = avaData[LAST_TP_INDEX].stats.mean - avaData[0].stats.mean;
+        const predChange = predData[LAST_TP_INDEX].stats.mean - predData[0].stats.mean;
+        
+        html += `<li><strong>At 12 Months:</strong> Avacopan mean eGFR = ${avaData[LAST_TP_INDEX].stats.mean.toFixed(1)}, Prednisone = ${predData[LAST_TP_INDEX].stats.mean.toFixed(1)}</li>`;
+        html += `<li><strong>Avacopan improvement (12 months):</strong> +${avaChange.toFixed(1)} eGFR units from baseline</li>`;
+        html += `<li><strong>Prednisone improvement (12 months):</strong> +${predChange.toFixed(1)} eGFR units from baseline</li>`;
+        html += `<li><strong>Significant differences found at:</strong> ${significantCount}/${TIME_POINTS.length - 1} follow-up time points</li>`;
+        html += `<li><strong>Final p-value (12 months):</strong> ${finalResult.p.toFixed(4)} ${finalResult.p < 0.05 ? '⭐ Significant' : '(Not significant)'}</li>`;
+        html += '</ul></div>';
+        
+        // Stats cards at key time points (Baseline, 6 months, 12 months)
+        html += '<div class="section-title">📊 Descriptive Statistics at Key Time Points</div>';
+        
+        [0, 2, LAST_TP_INDEX].forEach(tpIndex => { // Baseline, 6 months, 12 months
+            const avaTP = avaData[tpIndex];
+            const predTP = predData[tpIndex];
+            const result = welchTTest(avaTP.rawData, predTP.rawData);
+            
+            html += `<div style="display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-bottom:20px;">`;
+            
+            html += `
+                <div class="stat-box avacopan-stat">
+                    <h3>🟦 Avacopan — ${avaTP.fullLabel} (Month ${avaTP.month})</h3>
+                    <div class="stat-row"><span class="stat-label">N</span><span class="stat-value">${avaTP.stats.n}</span></div>
+                    <div class="stat-row"><span class="stat-label">Mean ± SEM</span><span class="stat-value">${avaTP.stats.mean.toFixed(2)} ± ${avaTP.stats.sem.toFixed(2)}</span></div>
+                    <div class="stat-row"><span class="stat-label">SD</span><span class="stat-value">${avaTP.stats.sd.toFixed(2)}</span></div>
+                    <div class="stat-row"><span class="stat-label">95% CI</span><span class="stat-value">[${(avaTP.stats.mean - avaTP.stats.ci95).toFixed(1)}, ${(avaTP.stats.mean + avaTP.stats.ci95).toFixed(1)}]</span></div>
+                    <div class="stat-row"><span class="stat-label">Median (IQR)</span><span class="stat-value">${avaTP.stats.median.toFixed(1)} (${avaTP.stats.q1.toFixed(1)}-${avaTP.stats.q3.toFixed(1)})</span></div>
+                </div>
+            `;
+            
+            html += `
+                <div class="stat-box prednisone-stat">
+                    <h3>🟪 Prednisone — ${predTP.fullLabel} (Month ${predTP.month})</h3>
+                    <div class="stat-row"><span class="stat-label">N</span><span class="stat-value">${predTP.stats.n}</span></div>
+                    <div class="stat-row"><span class="stat-label">Mean ± SEM</span><span class="stat-value">${predTP.stats.mean.toFixed(2)} ± ${predTP.stats.sem.toFixed(2)}</span></div>
+                    <div class="stat-row"><span class="stat-label">SD</span><span class="stat-value">${predTP.stats.sd.toFixed(2)}</span></div>
+                    <div class="stat-row"><span class="stat-label">95% CI</span><span class="stat-value">[${(predTP.stats.mean - predTP.stats.ci95).toFixed(1)}, ${(predTP.stats.mean + predTP.stats.ci95).toFixed(1)}]</span></div>
+                    <div class="stat-row"><span class="stat-label">Median (IQR)</span><span class="stat-value">${predTP.stats.median.toFixed(1)} (${predTP.stats.q1.toFixed(1)}-${predTP.stats.q3.toFixed(1)})</span></div>
+                </div>
+            `;
+            
+            html += `</div>`;
+            
+            if (isFinite(result.t)) {
+                let favors = 'none';
+                let favorsText = 'No significant difference';
+                if (result.p < 0.05 && result.meanDiff > 0) { favors = 'avacopan'; favorsText = 'Favors Avacopan ↑'; }
+                else if (result.p < 0.05 && result.meanDiff < 0) { favors = 'prednisone'; favorsText = 'Favors Prednisone ↑'; }
+                
+                html += `
+                    <div style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:8px;padding:12px;margin-bottom:16px;text-align:center;">
+                        <strong>Independent t-test at ${avaTP.fullLabel}:</strong>
+                        Δ = ${result.meanDiff.toFixed(2)} eGFR units |
+                        t(${result.df.toFixed(1)}) = ${result.t.toFixed(3)} |
+                        p = ${result.p.toFixed(4)} ${result.p < 0.001 ? '***' : result.p < 0.01 ? '**' : result.p < 0.05 ? '*' : ''}
+                        <span class="favors-badge favors-${favors}" style="margin-left:8px;">${favorsText}</span>
+                    </div>
+                `;
+            }
+        });
+        
+        // Full comparison table (all 5 time points)
+        html += '<div class="section-title">📋 Complete Between-Group Comparisons (All Time Points)</div>';
+        html += '<div style="overflow-x:auto;"><table class="comparison-table"><thead><tr>';
+        html += '<th>Time Point</th><th>Avacopan Mean ± SEM</th><th>Prednisone Mean ± SEM</th><th>Δ eGFR</th><th>t-statistic</th><th>df</th><th>p-value</th><th>95% CI</th><th>Result</th>';
+        html += '</tr></thead><tbody>';
+        
+        TIME_POINTS.forEach((month, index) => {
+            const avaTP = avaData[index];
+            const predTP = predData[index];
+            const result = welchTTest(avaTP.rawData, predTP.rawData);
+            
+            let favors = 'none';
+            let favorsText = '—';
+            if (result.p < 0.05 && result.meanDiff > 0) { favors = 'avacopan'; favorsText = 'Avacopan ↑'; }
+            else if (result.p < 0.05 && result.meanDiff < 0) { favors = 'prednisone'; favorsText = 'Prednisone ↑'; }
+            
+            let stars = '';
+            if (result.p < 0.001) stars = '***';
+            else if (result.p < 0.01) stars = '**';
+            else if (result.p < 0.05) stars = '*';
+            
+            html += `
+                <tr>
+                    <td><strong>${avaTP.fullLabel} (${avaTP.month} mo)</strong></td>
+                    <td>${avaTP.stats.mean.toFixed(2)} ± ${avaTP.stats.sem.toFixed(2)}</td>
+                    <td>${predTP.stats.mean.toFixed(2)} ± ${predTP.stats.sem.toFixed(2)}</td>
+                    <td>${result.meanDiff > 0 ? '+' : ''}${result.meanDiff.toFixed(2)}</td>
+                    <td>${isFinite(result.t) ? result.t.toFixed(3) : '—'}</td>
+                    <td>${isFinite(result.df) ? result.df.toFixed(1) : '—'}</td>
+                    <td style="color:${result.p < 0.05 ? '#dc2626' : '#16a34a'};font-weight:600;">${isFinite(result.p) ? result.p.toFixed(4) + ' ' + stars : '—'}</td>
+                    <td>[${isFinite(result.ci[0]) ? result.ci[0].toFixed(2) : '—'}, ${isFinite(result.ci[1]) ? result.ci[1].toFixed(2) : '—'}]</td>
+                    <td><span class="favors-badge favors-${favors}">${favorsText}</span></td>
+                </tr>
+            `;
+        });
+        
+        html += '</tbody></table></div>';
+        
+        // Statistical note
+        html += `
+            <div style="background:#fef3c7;border:2px solid #f59e0b;border-radius:12px;padding:16px;margin-top:20px;">
+                <strong>⚠️ Important Statistical Note:</strong><br>
+                <strong>Why Independent (Welch's) t-test?</strong> The Avacopan and Prednisone groups contain <em>different patients</em>. 
+                These are independent samples, NOT paired measurements. Paired t-test would be incorrect here.
+                Welch's correction is applied because variances may differ between groups.
+                <br><br>
+                <strong>Study Design:</strong> 1-year follow-up with eGFR measured every 3 months (Baseline, 3, 6, 9, 12 months).
+            </div>
+        `;
+        
+        return html;
+    }
+
+    // Mode switching
+    document.querySelectorAll('.mode-btn').forEach(btn => {
+        btn.addEventListener('click', function() {
+            document.querySelectorAll('.mode-btn').forEach(b => b.classList.remove('active'));
+            this.classList.add('active');
+            currentMode = this.dataset.mode;
+            
+            document.getElementById('comparisonMode').style.display = currentMode === 'comparison' ? 'block' : 'none';
+            document.getElementById('singleMode').style.display = currentMode === 'single' ? 'block' : 'none';
+            document.getElementById('pairedMode').style.display = currentMode === 'paired' ? 'grid' : 'none';
+            document.getElementById('graphSection').style.display = (currentMode === 'comparison' || currentMode === 'single') ? 'block' : 'none';
+            
+            document.getElementById('resultsContainer').innerHTML = '';
+            
+            if (currentMode === 'comparison') {
+                generateComparisonInputs();
+                setTimeout(drawComparisonGraph, 200);
+            } else if (currentMode === 'single') {
+                generateSingleGroupInputs();
+            }
+        });
+    });
+
+    // Graph controls
+    document.querySelectorAll('.graph-btn[data-error]').forEach(btn => {
+        btn.addEventListener('click', function() {
+            document.querySelectorAll('.graph-btn[data-error]').forEach(b => b.classList.remove('active'));
+            this.classList.add('active');
+            currentErrorType = this.dataset.error;
+            if (currentMode === 'comparison') drawComparisonGraph();
+        });
+    });
+
+    document.getElementById('showSignificanceBtn').addEventListener('click', function() {
+        showSignificance = !showSignificance;
+        this.classList.toggle('active');
+        if (currentMode === 'comparison') drawComparisonGraph();
+    });
+
+    document.getElementById('downloadGraphBtn').addEventListener('click', function() {
+        const canvas = document.getElementById('comparisonChart');
+        if (canvas) {
+            const link = document.createElement('a');
+            link.download = `avacopan_vs_prednisone_egfr_1year.png`;
+            link.href = canvas.toDataURL('image/png', 1.0);
+            link.click();
+        }
+    });
+
+    // Calculate
+    document.getElementById('calculateBtn').addEventListener('click', function() {
+        if (currentMode === 'comparison') {
+            drawComparisonGraph();
+            document.getElementById('resultsContainer').innerHTML = generateComparisonResults();
+        }
+    });
+
+    // Clear
+    document.getElementById('clearBtn').addEventListener('click', function() {
+        document.querySelectorAll('textarea').forEach(ta => ta.value = '');
+        document.getElementById('resultsContainer').innerHTML = '';
+        if (comparisonChart) { comparisonChart.destroy(); comparisonChart = null; }
+    });
+
+    // Print
+    document.getElementById('printReportBtn').addEventListener('click', function() {
+        document.getElementById('printModal').classList.add('active');
+    });
+    document.getElementById('cancelPrintBtn').addEventListener('click', function() {
+        document.getElementById('printModal').classList.remove('active');
+    });
+    document.getElementById('confirmPrintBtn').addEventListener('click', function() {
+        document.getElementById('printModal').classList.remove('active');
+        
+        const options = {
+            printGraph: document.getElementById('printGraph').checked,
+            printStats: document.getElementById('printStats').checked,
+            printComparisons: document.getElementById('printComparisons').checked,
+            printSummary: document.getElementById('printSummary').checked
+        };
+        
+        const printWindow = window.open('', '_blank', 'width=1200,height=800');
+        const content = document.getElementById('appContainer').cloneNode(true);
+        
+        content.querySelectorAll('.no-print, .mode-selector, .action-bar, .graph-controls, .btn, #comparisonMode, #singleMode, #pairedMode, .footnote, .modal-overlay').forEach(el => el.remove());
+        
+        if (!options.printGraph && content.querySelector('.graph-section')) {
+            content.querySelector('.graph-section').remove();
+        }
+        if (!options.printComparisons && content.querySelector('.comparison-table')) {
+            content.querySelector('.comparison-table').closest('div').remove();
+        }
+        
+        printWindow.document.write(`
+            <!DOCTYPE html><html><head><meta charset="UTF-8">
+            <title>ANCA Vasculitis Drug Trial Report - 1 Year</title>
+            <style>
+                body { font-family: 'Segoe UI', sans-serif; padding: 30px; max-width: 1100px; margin: auto; }
+                .stat-box { break-inside: avoid; border: 1px solid #ccc; padding: 12px; margin: 8px 0; }
+                table { width: 100%; border-collapse: collapse; font-size: 11px; }
+                th, td { border: 1px solid #ccc; padding: 6px 8px; text-align: left; }
+                th { background: #f1f5f9; }
+                @page { size: A4 landscape; margin: 1cm; }
+                @media print { body { padding: 15px; } }
+            </style></head><body>
+            ${content.outerHTML}
+            </body></html>
+        `);
+        printWindow.document.close();
+        
+        setTimeout(() => {
+            const printCanvas = printWindow.document.getElementById('comparisonChart');
+            const originalCanvas = document.getElementById('comparisonChart');
+            if (printCanvas && originalCanvas) {
+                const ctx = printCanvas.getContext('2d');
+                const img = new Image();
+                img.onload = function() {
+                    printCanvas.width = originalCanvas.width;
+                    printCanvas.height = originalCanvas.height;
+                    ctx.drawImage(img, 0, 0);
+                    printWindow.print();
+                };
+                img.src = originalCanvas.toDataURL('image/png');
+            } else {
+                printWindow.print();
+            }
+        }, 500);
+    });
+
+    // Export
+    document.getElementById('exportBtn').addEventListener('click', function() {
+        const { avaData, predData } = getAllComparisonData();
+        let report = "ANCA VASCULITIS DRUG TRIAL REPORT - 1 YEAR FOLLOW-UP\n" + "=".repeat(55) + "\n";
+        report += "Avacopan vs. Prednisone (Pexivus)\n";
+        report += `Date: ${new Date().toISOString().split('T')[0]}\n`;
+        report += "Follow-up: 1 year with eGFR measured every 3 months\n\n";
+        
+        report += "BETWEEN-GROUP COMPARISONS (Welch's Independent t-test)\n" + "-".repeat(50) + "\n";
+        report += "Time Point | Avacopan Mean±SEM | Prednisone Mean±SEM | ΔeGFR | t | df | p | 95% CI\n";
+        
+        TIME_POINTS.forEach((month, index) => {
+            const result = welchTTest(avaData[index].rawData, predData[index].rawData);
+            report += `${avaData[index].fullLabel.padEnd(15)} | ${avaData[index].stats.mean.toFixed(2)}±${avaData[index].stats.sem.toFixed(2)} | ${predData[index].stats.mean.toFixed(2)}±${predData[index].stats.sem.toFixed(2)} | ${result.meanDiff.toFixed(2)} | ${result.t.toFixed(3)} | ${result.df.toFixed(1)} | ${result.p.toFixed(4)} | [${result.ci[0].toFixed(2)},${result.ci[1].toFixed(2)}]\n`;
+        });
+        
+        const blob = new Blob([report], { type: 'text/plain' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `anca_trial_avacopan_vs_prednisone_1year.txt`;
+        a.click();
+        URL.revokeObjectURL(url);
+    });
+
+    // Load example
+    document.getElementById('loadExampleBtn').addEventListener('click', function() {
+        document.querySelector('[data-mode="comparison"]').click();
+        generateComparisonInputs();
+        setTimeout(() => {
+            drawComparisonGraph();
+            document.getElementById('resultsContainer').innerHTML = generateComparisonResults();
+        }, 300);
+    });
+
+    // Initialize
+    generateComparisonInputs();
+    setTimeout(() => {
+        drawComparisonGraph();
+        document.getElementById('resultsContainer').innerHTML = generateComparisonResults();
+    }, 400);
+}
+</script>
+</body>
+</html>
